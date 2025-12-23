@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player Without Bootstrap</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #111320;
+            color: white;
+            font-family: Arial;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 40px;
+            letter-spacing: 2px;
+            font-size: 38px;
+            color: #66d9ff;
+            text-shadow: 0 0 12px rgba(0, 170, 255, 0.6);
+        }
+
+        .search-area {
+            text-align: center;
+            margin: 20px auto;
+        }
+
+        input {
+            padding: 14px;
+            width: 60%;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            box-shadow: 0 0 12px #00aaff;
+            transform: scale(1.02);
+        }
+
+        button {
+            padding: 14px 22px;
+            border: none;
+            background: #00aaff;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #0088cc;
+            transform: scale(1.07);
+            box-shadow: 0px 5px 15px rgba(0, 170, 255, 0.4);
+        }
+
+        .song-box {
+            background: rgba(255, 255, 255, 0.1);
+            margin: 15px 0;
+            padding: 18px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+
+            transition: all 0.35s ease;
+            border: 1px solid transparent;
+        }
+
+        .song-box:hover {
+            transform: translateY(-6px) scale(1.02);
+            border: 1px solid #00aaff;
+            box-shadow: 0 10px 25px rgba(0, 170, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .song-box img {
+            width: 60px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .song-box:hover img {
+            transform: scale(1.12);
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 40px;
+            letter-spacing: 2px;
+            font-size: 38px;
+            color: blue;
+            text-shadow: 0 0 12px rgba(0, 170, 255, 0.6);
+            animation: blink 1.5s infinite ease-in-out;
+        }
+
+        @keyframes blink {
+            0% {
+                opacity: 1;
+                text-shadow: 0 0 12px rgba(0, 170, 255, 0.8);
+            }
+
+            50% {
+                opacity: 0.4;
+                text-shadow: 0 0 25px rgba(0, 170, 255, 1);
+            }
+
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 12px rgba(0, 170, 255, 0.8);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Play Songs</h1>
+
+        <div class="search-area">
+            <input type="text" id="searchText" placeholder="Search Song Name">
+            <button onclick="searchSong()">Search</button>
+        </div>
+
+        <div id="songContainer"></div>
+    </div>
+
+    <script>
+        function searchSong() {
+            let text = document.getElementById("searchText").value;
+
+            fetch(`https://api.lyrics.ovh/suggest/${text}`)
+                .then(res => res.json())
+                .then(data => displaySongs(data.data));
+        }
+
+        function displaySongs(songs) {
+            let container = document.getElementById("songContainer");
+            container.innerHTML = "";
+
+            songs.forEach(song => {
+                let div = document.createElement("div");
+                div.className = "song-box";
+
+                div.innerHTML = `
+                    <img src="${song.album.cover_medium}" alt="">
+                    <div class="song-info">
+                        <h3>${song.title}</h3>
+                        <p>${song.artist.name}</p>
+                    </div>
+
+                    <audio controls>
+                        <source src="${song.preview}" type="audio/mpeg">
+                    </audio>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+
+        // Stop other songs when one plays
+        document.addEventListener("play", function (e) {
+            const audios = document.getElementsByTagName("audio");
+
+            for (let i = 0; i < audios.length; i++) {
+                if (audios[i] !== e.target) {
+                    audios[i].pause();
+                    audios[i].currentTime = 0;
+                }
+            }
+        }, true);
+    </script>
+
+</body>
+
+</html>
